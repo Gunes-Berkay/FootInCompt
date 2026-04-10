@@ -1,0 +1,6 @@
+datasets/
+Frontend/node_modules/
+Frontend/node_modules
+Backend/venv/
+Backend/__pycache__/
+Backend/db.sqlite3

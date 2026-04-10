@@ -1,0 +1,156 @@
+Genel Anlamda Yapılacaklar ve Kullanılacak Teknolojiler:
+
+- Python Django Backend'i, Frontend'de React, ve Sqlite veritabanı kullanılarak Futbol Bilgi Yarışması yapılacak.
+- Proje bittiği zaman Github'a konmak üzere ayrıntılı bir Readme.md, lisans ve Dockerfile'da olacak.
+
+
+Backend'de kodu yazmadan önce veritabanı işlemlerinin yapılması gerekmektedir. Bunun için şunları yap:
+- "datasets" klasöründe bulunan bütün csv dosyaları için kolon isimlerini ve tabloda bulunan ilk satır'ı okuyarak tabloların ne tipte veri tuttuğunu anla. Gerekli işlemleri kurarak sqlite veritabanında tabloları oluştur.
+
+
+Backend:
+
+- Birden fazla yarışma tipi olacağı için her bir yarışma tipi için ayrı django app'İ oluştur.
+- Aynı yarışma tipinde de birden fazla farklı soru tipi olabileceği için de abstraction iyi yapılmalı, eğer aynı app içerisinde çok farklı soru tipi olacak ise birden fazla abstract soru class'ı oluşturabilirsin. Design Pattern'ları uygulayarak oluştur uygulamayı.
+- Şimdi uygulamada bulunması gereken farklı yarışma tiplerine geldik. Yarışma tipleri şu şekilde olacak :
+
+1. High-low karşılaştırması :
+
+1.1 Güncel Oyuncu değeri üzerinden karşılaştırma:
+
+- Yarışmacı high-low karşılaştırması yapmak üzere hangi lig'den oyuncuları karşılaştıracağını seçecek. (birden fazla lig seçebilecek)
+- Yarışmacı zorluk seçecek
+- Yarışmacı Seçtiği zorluğa göre bir katsayı verilecek (Daha zor seçtiyse daha düşük bir katsayı verilecek) ve yarışmacının karşısında gelecek ilk oyuncuların değerleri arasındaki fark bu katsayı ile orantılı olacak. Gelecek ilk futbolculardan biri Kullanıcının seçeceği liglerde bulunan en değerli 20 futbolcu arasından olmalı. İki oyuncudan birinin market değeri frontend'e gönderilmeli. 
+- Kullanıcı hangi oyuncunun market değerinin daha yüksek olduğunu düşünüyorsa o oyuncuya tıklayacak ve backend'de ilgili fonksiyona o oyuncunun id'si gönderilecek, kullanıcı eğer doğru bilirse katsayı düşecek ve bir sonraki soruya kullanıcının doğru bildiği futbolcu ile birlikte bu katsayı'dan çıkan değerlemeye uygun bir rastgele futbolcu gelecek. . Her doğru bildiği zaman doğru bildiği oyuncun da daha düşük değerli oyuncunun da market değeri frontend'de görünmeli ve bir sonraki gelecek oyuncunun market değeri frontend'de görüntülenmemeli. Kullanıcı doğru bildiği sürece bu döngü devam edecek.
+- Kullanıcı yanlış bildiği zaman frontend'e kullanıcın doğru bildiği soru sayısı gönderilecek, ve iki futbolcunun değeri de frontend'de görüntülenecek..
+
+1.2 Rastgele bir zaman için iki futbolcunun market değerinin karşılaştırma:
+
+- Yarışmacı high-low karşılaştırması yapmak üzere hangi lig'den oyuncuları karşılaştıracağını seçecek. (birden fazla lig seçebilecek)
+- Yarışmacı belirli bir sene değeri de girebilir, rastgele seçeneğine tıklayarak zaman seçme işini random olacak şekilde de ayarlayabilir.
+- Yarışmacı zorluk seçecek
+- Yarışmacı Seçtiği zorluğa göre bir katsayı verilecek (Daha zor seçtiyse daha düşük bir katsayı verilecek) ve yarışmacının karşısında gelecek ilk oyuncuların değerleri arasındaki fark bu katsayı ile orantılı olacak. Gelecek ilk futbolculardan biri Kullanıcının seçeceği liglerde bulunan en değerli 20 futbolcu arasından olmalı. İki oyuncudan birinin market değeri frontend'e gönderilmeli. 
+- Kullanıcı hangi oyuncunun market değerinin daha yüksek olduğunu düşünüyorsa o oyuncuya tıklayacak ve backend'de ilgili fonksiyona o oyuncunun id'si gönderilecek, kullanıcı eğer doğru bilirse katsayı düşecek ve bir sonraki soruya kullanıcının doğru bildiği futbolcu ile birlikte bu katsayı'dan çıkan değerlemeye uygun bir rastgele futbolcu gelecek. . Her doğru bildiği zaman doğru bildiği oyuncun da daha düşük değerli oyuncunun da market değeri frontend'de görünmeli ve bir sonraki gelecek oyuncunun market değeri frontend'de görüntülenmemeli. Kullanıcı doğru bildiği sürece bu döngü devam edecek.
+- Kullanıcı yanlış bildiği zaman frontend'e kullanıcın doğru bildiği soru sayısı gönderilecek, ve iki futbolcunun değeri de frontend'de görüntülenecek..
+
+1.3 İki futbolcu için tüm zamanların en yüksek değeri karşılaştırması:
+
+- Yarışmacı high-low karşılaştırması yapmak üzere hangi lig'den oyuncuları karşılaştıracağını seçecek. (birden fazla lig seçebilecek) ( Futbolcu için tüm zamanların en yüksek değeri alınırken kullanıcının seçtiği liglerde bulunduğu zamanlardaki en yüksek değeri hesaba katılacak)
+- Yarışmacı zorluk seçecek
+- Yarışmacı Seçtiği zorluğa göre bir katsayı verilecek (Daha zor seçtiyse daha düşük bir katsayı verilecek) ve yarışmacının karşısında gelecek ilk oyuncuların değerleri arasındaki fark bu katsayı ile orantılı olacak. Gelecek ilk futbolculardan biri Kullanıcının seçeceği liglerde bulunan en değerli 20 futbolcu arasından olmalı. İki oyuncudan birinin market değeri frontend'e gönderilmeli. 
+- Kullanıcı hangi oyuncunun market değerinin daha yüksek olduğunu düşünüyorsa o oyuncuya tıklayacak ve backend'de ilgili fonksiyona o oyuncunun id'si gönderilecek, kullanıcı eğer doğru bilirse katsayı düşecek ve bir sonraki soruya kullanıcının doğru bildiği futbolcu ile birlikte bu katsayı'dan çıkan değerlemeye uygun bir rastgele futbolcu gelecek. . Her doğru bildiği zaman doğru bildiği oyuncun da daha düşük değerli oyuncunun da market değeri frontend'de görünmeli ve bir sonraki gelecek oyuncunun market değeri frontend'de görüntülenmemeli. Kullanıcı doğru bildiği sürece bu döngü devam edecek.
+- Kullanıcı yanlış bildiği zaman frontend'e kullanıcın doğru bildiği soru sayısı gönderilecek, ve iki futbolcunun değeri de frontend'de görüntülenecek..
+
+1.4 Rastgele bir zaman için iki futbolcunun istatistik metriğinin karşılaştırma ( sarı kart, kırmızı kart, gol sayısı, asist sayısı, toplam maç sayısı):
+
+- Yarışmacı high-low karşılaştırması yapmak üzere hangi lig'den oyuncuları karşılaştıracağını seçecek. (birden fazla lig seçebilecek)
+- Yarışmacı belirli bir sene değeri de girebilir, rastgele seçeneğine tıklayarak zaman seçme işini random olacak şekilde de ayarlayabilir.
+- Yarışmacı zorluk seçecek
+- Yarışmacı Seçtiği zorluğa göre bir katsayı verilecek (Daha zor seçtiyse daha düşük bir katsayı verilecek) ve yarışmacının karşısında gelecek ilk oyuncuların istatistik metriğinedeki değerleri arasındaki fark bu katsayı ile orantılı olacak. Gelecek ilk futbolculardan biri Kullanıcının seçeceği liglerde bulunan en çok ilgili istatiği yapan 20 futbolcu arasından olmalı. İki oyuncudan birinin istatistik metrik değeri ve istatistik metrik ismi frontend'e gönderilmeli. 
+- Kullanıcı hangi oyuncunun market değerinin daha yüksek olduğunu düşünüyorsa o oyuncuya tıklayacak ve backend'de ilgili fonksiyona o oyuncunun id'si gönderilecek, kullanıcı eğer doğru bilirse katsayı düşecek ve bir sonraki soruya kullanıcının doğru bildiği futbolcu ile birlikte bu katsayı'dan çıkan değerlemeye uygun bir rastgele futbolcu gelecek. . Her doğru bildiği zaman doğru bildiği oyuncun da daha düşük değerli oyuncunun da market değeri frontend'de görünmeli ve bir sonraki gelecek oyuncunun market değeri frontend'de görüntülenmemeli. Kullanıcı doğru bildiği sürece bu döngü devam edecek.
+- Kullanıcı yanlış bildiği zaman frontend'e kullanıcın doğru bildiği soru sayısı gönderilecek, ve iki futbolcunun değeri de frontend'de görüntülenecek..
+
+1.5 Tüm zamanlar için iki futbolcunun istatistik metriğinin karşılaştırma ( sarı kart, kırmızı kart, gol sayısı, asist sayısı, toplam maç sayısı):
+
+- Yarışmacı high-low karşılaştırması yapmak üzere hangi lig'den oyuncuları karşılaştıracağını seçecek. (birden fazla lig seçebilecek) ( yalnızca ilgili oyuncuların o ligdeki toplam istatistikleri hesaba katılacak)
+- Yarışmacı zorluk seçecek
+- Yarışmacı Seçtiği zorluğa göre bir katsayı verilecek (Daha zor seçtiyse daha düşük bir katsayı verilecek) ve yarışmacının karşısında gelecek ilk oyuncuların istatistik metriğinedeki değerleri arasındaki fark bu katsayı ile orantılı olacak. Gelecek ilk futbolculardan biri Kullanıcının seçeceği liglerde bulunan en çok ilgili istatiği yapan 20 futbolcu arasından olmalı. İki oyuncudan birinin istatistik metrik değeri ve istatistik metrik ismi frontend'e gönderilmeli. 
+- Kullanıcı hangi oyuncunun market değerinin daha yüksek olduğunu düşünüyorsa o oyuncuya tıklayacak ve backend'de ilgili fonksiyona o oyuncunun id'si gönderilecek, kullanıcı eğer doğru bilirse katsayı düşecek ve bir sonraki soruya kullanıcının doğru bildiği futbolcu ile birlikte bu katsayı'dan çıkan değerlemeye uygun bir rastgele futbolcu gelecek. . Her doğru bildiği zaman doğru bildiği oyuncun da daha düşük değerli oyuncunun da market değeri frontend'de görünmeli ve bir sonraki gelecek oyuncunun market değeri frontend'de görüntülenmemeli. Kullanıcı doğru bildiği sürece bu döngü devam edecek.
+- Kullanıcı yanlış bildiği zaman frontend'e kullanıcın doğru bildiği soru sayısı gönderilecek, ve iki futbolcunun değeri de frontend'de görüntülenecek..
+
+
+2. İstatistiki olarak En'ler Futbolcu-Takım-Teknik Direktör Soruları: 
+
+2.1 Tek sezona göre İstatistiki En'ler Futbolcu soruları:
+
+- Kullanıcı isteğe bağlı olarak (Belirli bir yıl veya yıllar seçecek) (Belirli bir lig veya ligler seçecek)
+- Kullanıcıya seçtiği lig ve sezonlar arasından birer taneleri random olarak seçilerek (bir soru için yalnızca bir sezon ve bir lig seçilecek. bu sezonda lig'de istatistiki metriklerde belirli bir istatistiği (sarı kart, kırmızı kart, gol sayısı, asist sayısı) en çok yapan 3 futbolcu sorulacak) (bütün sorulma ihtimali olan sorular ilk başta sistem tarafından bir fonksiyonla belirlenip kaydedilecek daha sonra da kullanıcı doğru bildikçe bildiği soru dışında kalan sorulardan biri random olarak karşısına gelecek.)
+- Rastgele seçilen istatistik metriği için metriğin ismi ve istatistiğe konu olan oyuncunun istatistiği frontend'e yollanacak.
+- 3 futbolcu için futbolcuların soyismileri frontend'e gönderilecek. her bir futbolcu için 1,2,3 diye sıralı bir şekide soyisimlerindeki harf sayısı kadar kutucuk verilecek ve yarışmacı bu kutucukları doğru doldurmaya çalışacak. 
+- En sonunda cevap verildi butonuna tıklanacak, her doğru cevap için puan verilecek. ve her yanlış cevap için puan kırılacak.
+- Kullanıcı yarışmayı bitir butonuna tıkladığı zaman yarışma bitecek.
+
+2.2 Tüm zamanlar İstatistiki En'ler Futbolcu soruları:
+
+- Kullanıcı isteğe bağlı olarak (Belirli bir lig veya ligler seçecek)
+- Kullanıcıya seçtiği ligler arasından bir tanesi random olarak seçilerek (bir soru için bir lig seçilecek. bu lig'de istatistiki metriklerde belirli bir istatistiği (sarı kart, kırmızı kart, gol sayısı, asist sayısı) en çok yapan 3 futbolcu sorulacak) (bütün sorulma ihtimali olan sorular ilk başta sistem tarafından bir fonksiyonla belirlenip kaydedilecek daha sonra da kullanıcı doğru bildikçe bildiği soru dışında kalan sorulardan biri random olarak karşısına gelecek.)
+- Rastgele seçilen istatistik metriği için metriğin ismi ve istatistiğe konu olan oyuncunun istatistiği frontend'e yollanacak.
+- 3 futbolcu için futbolcuların soyismileri frontend'e gönderilecek. her bir futbolcu için 1,2,3 diye sıralı bir şekide soyisimlerindeki harf sayısı kadar kutucuk verilecek ve yarışmacı bu kutucukları doğru doldurmaya çalışacak. 
+- En sonunda cevap verildi butonuna tıklanacak, her doğru cevap için puan verilecek. ve her yanlış cevap için puan kırılacak.
+- Kullanıcı yarışmayı bitir butonuna tıkladığı zaman yarışma bitecek.
+
+2.3 Tek sezona göre İstatistiki En'ler Takım soruları:
+
+- Kullanıcı isteğe bağlı olarak (Belirli bir yıl veya yıllar seçecek) (Belirli bir lig veya ligler seçecek)
+- Kullanıcıya seçtiği lig ve sezonlar arasından birer taneleri random olarak seçilerek (bir soru için yalnızca bir sezon ve bir lig seçilecek. bu sezonda lig'de istatistiki metriklerde belirli bir istatistiği (En çok puan toplayan, en çok maç kazanan, en çok berabere kalan, en çok kaybeden) en çok yapan 3 takım sorulacak) (bütün sorulma ihtimali olan sorular ilk başta sistem tarafından bir fonksiyonla belirlenip kaydedilecek daha sonra da kullanıcı doğru bildikçe bildiği soru dışında kalan sorulardan biri random olarak karşısına gelecek.)
+- Rastgele seçilen istatistik metriği için metriğin ismi ve istatistiğe konu olan takımın istatistiği frontend'e yollanacak.
+- 3 takım için takımın isimleri frontend'e gönderilecek. her bir takım için 1,2,3 diye sıralı bir şekide soyisimlerindeki harf sayısı kadar kutucuk verilecek ve yarışmacı bu kutucukları doğru doldurmaya çalışacak. 
+- En sonunda cevap verildi butonuna tıklanacak, her doğru cevap için puan verilecek. ve her yanlış cevap için puan kırılacak.
+- Kullanıcı yarışmayı bitir butonuna tıkladığı zaman yarışma bitecek.
+
+2.4 Tüm zamanlar İstatistiki En'ler Takım soruları:
+
+- Kullanıcı isteğe bağlı olarak (Belirli bir lig veya ligler seçecek)
+- Kullanıcıya seçtiği ligler arasından bir tanesi random olarak seçilerek (bir soru için yalnızca bir lig seçilecek. bu sezonda lig'de istatistiki metriklerde belirli bir istatistiği (En çok puan toplayan, en çok maç kazanan, en çok berabere kalan, en çok kaybeden) en çok yapan 3 takım sorulacak) (bütün sorulma ihtimali olan sorular ilk başta sistem tarafından bir fonksiyonla belirlenip kaydedilecek daha sonra da kullanıcı doğru bildikçe bildiği soru dışında kalan sorulardan biri random olarak karşısına gelecek.)
+- Rastgele seçilen istatistik metriği için metriğin ismi ve istatistiğe konu olan takımın istatistiği frontend'e yollanacak.
+- 3 takım için takımın isimleri frontend'e gönderilecek. her bir takım için 1,2,3 diye sıralı bir şekide soyisimlerindeki harf sayısı kadar kutucuk verilecek ve yarışmacı bu kutucukları doğru doldurmaya çalışacak. 
+- En sonunda cevap verildi butonuna tıklanacak, her doğru cevap için puan verilecek. ve her yanlış cevap için puan kırılacak.
+- Kullanıcı yarışmayı bitir butonuna tıkladığı zaman yarışma bitecek.
+
+2.5 Tek sezona göre İstatistiki En'ler Teknik Direktör soruları:
+
+- Kullanıcı isteğe bağlı olarak (Belirli bir yıl veya yıllar seçecek) (Belirli bir lig veya ligler seçecek)
+- Kullanıcıya seçtiği lig ve sezonlar arasından birer taneleri random olarak seçilerek (bir soru için yalnızca bir sezon ve bir lig seçilecek. bu sezonda lig'de istatistiki metriklerde belirli bir istatistiği (En çok puan toplayan, en çok maç kazanan, en çok berabere kalan, en çok kaybeden) en çok yapan 3 teknik direktör sorulacak) (bütün sorulma ihtimali olan sorular ilk başta sistem tarafından bir fonksiyonla belirlenip kaydedilecek daha sonra da kullanıcı doğru bildikçe bildiği soru dışında kalan sorulardan biri random olarak karşısına gelecek.)
+- Rastgele seçilen istatistik metriği için metriğin ismi ve istatistiğe konu olan teknik Direktörün istatistiği frontend'e yollanacak.
+- 3 futbolcu için futbolcuların soyismileri frontend'e gönderilecek. her bir futbolcu için 1,2,3 diye sıralı bir şekide soyisimlerindeki harf sayısı kadar kutucuk verilecek ve yarışmacı bu kutucukları doğru doldurmaya çalışacak. 
+- En sonunda cevap verildi butonuna tıklanacak, her doğru cevap için puan verilecek. ve her yanlış cevap için puan kırılacak.
+- Kullanıcı yarışmayı bitir butonuna tıkladığı zaman yarışma bitecek.
+
+2.6 Tüm zamanlar İstatistiki En'ler Teknik Direktör soruları:
+
+- Kullanıcı isteğe bağlı olarak (Belirli bir lig veya ligler seçecek)
+- Kullanıcıya seçtiği ligler arasından bir tanesi random olarak seçilerek (bir soru için yalnızca bir lig seçilecek. bu sezonda lig'de istatistiki metriklerde belirli bir istatistiği (En çok puan toplayan, en çok maç kazanan, en çok berabere kalan, en çok kaybeden) en çok yapan 3 teknik direktör sorulacak) (bütün sorulma ihtimali olan sorular ilk başta sistem tarafından bir fonksiyonla belirlenip kaydedilecek daha sonra da kullanıcı doğru bildikçe bildiği soru dışında kalan sorulardan biri random olarak karşısına gelecek.)
+- Rastgele seçilen istatistik metriği için metriğin ismi ve istatistiğe konu olan oyuncunun istatistiği frontend'e yollanacak.
+- 3 futbolcu için futbolcuların soyismileri frontend'e gönderilecek. her bir futbolcu için 1,2,3 diye sıralı bir şekide soyisimlerindeki harf sayısı kadar kutucuk verilecek ve yarışmacı bu kutucukları doğru doldurmaya çalışacak. 
+- En sonunda cevap verildi butonuna tıklanacak, her doğru cevap için puan verilecek. ve her yanlış cevap için puan kırılacak.
+- Kullanıcı yarışmayı bitir butonuna tıkladığı zaman yarışma bitecek.
+
+
+3. Maç ilk 11'ndeki oyuncuları bilme:
+
+- Yarışmacı isteğe bağlı olarak lig, seçtiği ligden takım ve sezon seçebilecek
+- Yarışmacı birden fazla lig,sezon ve takım seçme durumunda bunlardan her biri için bir değer soru başına rastgele olarak seçilerek filtreleme yapılacak.
+- Filtreye uyan maçlar alınacak ve içerisinden random bir tane seçilecek. eğer kullanıcı takım seçtiyse o takımdan eğer seçmediyse iki takımdan da olabilir. o maçta ilk 11 olarak oynamış bir veya birden fazla futbolcuyu bilmeye çalışacak (Kullanıcın tahmin etmeye çalışacağı futbolcular sistem tarafından rastgele olarak seçilecek ve o maçtaki pozisyonu, futbolcuyla ilgili players.csv'de bulunan diğer bilgiler frontend'e yollanacak, giydiği forma numarası, takımın formasyonu, takımda ilk 11 başlamış diğer oyuncuların adları, pozisyonları ve forma numaraları frontend'e gönderilecek.). Kullanıcıya tahmin etmesi gereken oyuncunun bilgileri saklı olacak, kullanıcı ipucu al butonuna tıkladığı takdirde futbolcunun soyismi haricindeki bilgilerden rastgele bir tanesi kullanıcıya verilecek. kullanıcı futbolcunun soyismini girerek tahmin etmeye çalışacak.
+- Kullanıcı futbolcuyu yanlış tahmin ederse eksi puan ver, soruyu pas geçerse eksi puan ver, doğru bilirse diğerlerine oranla güzel bir puan kazansın. kullanıcı yeni soru butonuna tıkladığı müddetçe yeni soru getir.
+- Maçtaki formasyona göre uygun formasyon görseli oluştur frontend'de. gerekirse futbol formasyon ile ilgili kütüphaneleri bulup kullan.
+
+4. Maç olaylarını (event'Lerini) bilme :
+- Yarışmacı isteğe bağlı olarak lig, seçtiği ligden takım ve sezon seçebilecek
+- Yarışmacı birden fazla lig,sezon ve takım seçme durumunda bunlardan her biri için bir değer soru başına rastgele olarak seçilerek filtreleme yapılacak.
+- Filtreye uyan maçlar alınacak ve içerisinden random bir tane seçilecek.
+- İlgili maç için bütün event verileri seçilecek ve 1 veya 1den fazlası gizlenmek üzere frontend'e yollanacak.
+- Event'lerin ( Maç skoru, kırmızı kart, gol, sarı kart, eğer event gol ise asist sahibi oyuncunun ismi de dahil) sahiplerini kullanıcı yine futbolcunun soyismini girdi olarak vermek suretiyle tahmin etmeye çalışacak.
+- Event'ler frontend'de dakikalarına göre sıralanıp gösterilecek. Yalnızca kullanıcının bilmesi gereken event'ler saklanacak (eventin dakikası görünecek yine de)
+
+
+5. Turnuva Piramidindeki Bir veya birden fazla takımı bilme:
+
+- games.csv'de season ve competetion_id'ye göre kullanıcı ister ise sezon ve turnuva seçecek.
+- Seçtiği turnuvanın ( eğer turnuva ise round sütununa bakılacak). round'a bakılarak eşleşmeler bulunacak.
+- Kullanıcı eşleşme piramidinde gizlenmiş takımı, takımın ismini girdi olarak vermek sureti ile tahmin etmeye çalışacak.
+- Frontend'de turnuva eşleşme piramidi için güzel bir piramit kullan
+
+6. (1. ve 2. app'lerdeki mantıkları kullanarak benzer bir soru kümeleri çıkarmanı istiyorum.) Transfer Soruları:
+
+- Bir takımın bir transfere harcadığı en büyük değer
+- Bir takımın bir transfer sezonunda toplam kaç para harcadığı. ( belirli bir sezonda herhangi iki takımın (seçilen liglerden olmak üzere) hangisinin daha fazla transfere parcadığı sorusu)
+- İki oyuncu için low-high karşılaştırması kendilerine ödenen toplam transfer ücreti için.
+
+7. İpucu vererek oyuncu bulma:
+
+- Futbolcunun oynadığı her bir takım için bütün iştatistik metrikleri ( emekli mi değil mi, yaşı ,çıktığı maç sayısı, gol,asist,kırmızı kart, sarı kart), futbolcunun toplam istatistikleri, milliyeti, boyu, tercih ettiği ayağı, oynadığı bütün pozisyonlar(appearances.csv'den value_counts ile bulunabilir), giydiği bütün forma numaraları gibi ipuçları frontend'e ilk başta gizlenmek üzere yollanacak.
+- Futbolcunun soyismi kadar harf boşluğu olacak ve kullanıcı boşlukları doldurarak futbolcuyu tahmin etmeye çalışacak.
+- Kullanıcı futbolcuyu yanlış tahmin ederse eksi puan ver, soruyu pas geçerse eksi puan ver, doğru bilirse diğerlerine oranla güzel bir puan kazansın. kullanıcı yeni soru butonuna tıkladığı müddetçe yeni soru getir.
+
+
+Hem frontend hem de backend için test kodları da yazmanı istiyorum. ve bu test kodlarını klasörlerin içerisinde ayrı klasörlerde tut.
