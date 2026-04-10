@@ -1,0 +1,30 @@
+High-low oyununda eksikler ve yapılması gerekenler:
+1- Market değeri saklanan oyuncunun frontend'de değeri 0k olarak gözüküyor, 0 yerine "?" olsun
+2- En yüksek 20'den alınması şartını kaldıralım, sadece ortalamanın üzerinde olsun ilk seçilen oyuncu
+3- Karşılaştırma yapılan düşük değerli futbolcu elendiği zaman bir daha karşılaştırma için gelmesin
+4- İstatistik karşışatırması için kullanıcı hangi istatistik metriğinin karşılaştırılacağını kendisi seçsin, sorular ona göre sorulsun
+5- Belirli bir sezona göre veri getirilmeye çalışınca o sezonun verisi olmasına rağmen frontend'de sezonun verisi yok diye uyarı veriyor
+6- Historical istatistik karşılaştırması için "local variable 'Sum' referenced before assignment" hatası geliyor.
+
+
+Lineup Quiz için eksikler ve yapılması gerekenler:
+1- No games found for given filters
+
+Match Events için eksikler ve yapılması gerekenler:
+1- Kullanıcı sezon seçebilmeli
+2- "No games found" hatası var bunu da düzelt
+
+
+Tournament için eksikler ve yapılması gerekenler:
+1- Mantığı düzelt, grupları kaldır. Yalnızca eleme maçları (son 16, çeyrek final, yarı final, final ) olsun.
+
+Transfers için eksikler ve yapılması gerekenler:
+1- No enough data hatası var hepsi için. bunları düzelt
+
+Player Finder için eksikler ve yapılması gerekenler:
+- Start error var. 
+- Daha fazla matıksal filtre sunulması lazım.
+
+....
+
+Bütün app'ler için test kodu yaz ve ilgili app'in tests klasöründe olsun bu test kodları. bütün seneryolar için yaz 

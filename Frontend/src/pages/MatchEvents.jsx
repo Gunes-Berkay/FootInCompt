@@ -1,9 +1,10 @@
-import { useState } from 'react';
 import LeagueSelector from '../components/LeagueSelector';
+import SeasonSelector from '../components/SeasonSelector';
 import { matchEventsApi } from '../api';
 
 export default function MatchEvents() {
   const [leagueIds, setLeagueIds] = useState([]);
+  const [season, setSeason] = useState(2023);
   const [gameState, setGameState] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -19,7 +20,11 @@ export default function MatchEvents() {
     setLoading(true);
     setError('');
     try {
-      const res = await matchEventsApi.start({ league_ids: leagueIds, num_hidden: 2 });
+      const res = await matchEventsApi.start({ 
+        league_ids: leagueIds, 
+        seasons: [season],
+        num_hidden: 2 
+      });
       setGameState(res.data);
       setGuesses({});
       setResults({});
@@ -71,8 +76,12 @@ export default function MatchEvents() {
           <h1 className="page-title text-center mb-8 bg-gradient-to-r from-accent to-purple-500 text-transparent bg-clip-text">Match Events</h1>
           <p className="text-gray-400 text-center mb-6">Guess the missing players involved in the key events of a match.</p>
           
-          <div className="mb-8">
+          <div className="mb-6">
             <LeagueSelector selectedLeagues={leagueIds} onChange={setLeagueIds} />
+          </div>
+
+          <div className="mb-8">
+            <SeasonSelector selectedSeason={season} onChange={setSeason} />
           </div>
 
           {error && <div className="alert alert-error mb-6">{error}</div>}

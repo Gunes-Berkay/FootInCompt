@@ -28,11 +28,20 @@ class TournamentQuizStartView(APIView):
         if not competition_id or not season:
             return Response({'error': 'competition_id and season required'}, status=400)
 
+        # Only knockout stages: Round of 16, Quarter-Finals, Semi-Finals, Final
+        knockout_rounds = [
+            'Round of 16', 'Quarter-Finals', 'Semi-Finals', 'Final',
+            'last 16', 'Quarter-final', 'Semi-final', 'final',
+            '1/8', '1/4', '1/2', 'eighth-finals', 'quarter-finals', 'semi-finals'
+        ]
+        
         games = list(
             Game.objects.filter(
                 competition_id=competition_id,
-                season=season,
-            ).exclude(round='').order_by('round', 'date')
+                season=season
+            ).filter(
+                Q(round__icontains='16') | Q(round__icontains='quarter') | Q(round__icontains='semi') | Q(round__icontains='final') | Q(round__icontains='1/8') | Q(round__icontains='1/4') | Q(round__icontains='1/2')
+            ).exclude(round__icontains='group').order_by('round', 'date')
         )
 
         if not games:

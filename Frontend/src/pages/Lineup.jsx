@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import LeagueSelector from '../components/LeagueSelector';
 import { lineupApi } from '../api';
+import LeagueSelector from '../components/LeagueSelector';
+import SeasonSelector from '../components/SeasonSelector';
 
 export default function Lineup() {
   const [leagueIds, setLeagueIds] = useState([]);
-  const [year, setYear] = useState('');
+  const [season, setSeason] = useState(2023);
   const [teamName, setTeamName] = useState('');
   const [gameState, setGameState] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -22,7 +23,7 @@ export default function Lineup() {
     setError('');
     try {
       const payload = { league_ids: leagueIds };
-      if (year) payload.seasons = [parseInt(year)];
+      if (season) payload.seasons = [season];
       if (teamName) payload.team_name = teamName;
       const res = await lineupApi.start(payload);
       setGameState(res.data);
@@ -105,19 +106,16 @@ export default function Lineup() {
           <h1 className="page-title text-center mb-8">Lineup Quiz</h1>
           <p className="text-gray-400 text-center mb-6">Guess the hidden player in a match's starting lineup.</p>
           
-          <div className="form-group mb-4">
-            <label className="form-label">Season/Year (Optional)</label>
-            <input 
-              type="number" 
-              className="input" 
-              placeholder="e.g. 2021"
-              value={year}
-              onChange={(e) => setYear(e.target.value)}
-            />
+          <div className="mb-6">
+            <LeagueSelector selectedLeagues={leagueIds} onChange={setLeagueIds} />
+          </div>
+
+          <div className="mb-8">
+            <SeasonSelector selectedSeason={season} onChange={setSeason} />
           </div>
 
           <div className="form-group mb-6">
-            <label className="form-label">Club Name (Optional)</label>
+            <label className="form-label text-xs uppercase tracking-widest text-gray-500">Club Name (Optional)</label>
             <input 
               type="text" 
               className="input" 
@@ -125,10 +123,6 @@ export default function Lineup() {
               value={teamName}
               onChange={(e) => setTeamName(e.target.value)}
             />
-          </div>
-
-          <div className="mb-8">
-            <LeagueSelector selectedLeagues={leagueIds} onChange={setLeagueIds} />
           </div>
 
           {error && <div className="alert alert-error mb-6">{error}</div>}

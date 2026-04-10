@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { tournamentApi, coreApi } from '../api';
-import { useEffect } from 'react';
+import SeasonSelector from '../components/SeasonSelector';
 
 export default function Tournament() {
   const [competitions, setCompetitions] = useState([]);
@@ -80,16 +80,8 @@ export default function Tournament() {
             </select>
           </div>
 
-          <div className="form-group mb-8">
-            <label className="form-label">Season</label>
-            <input 
-              type="number" 
-              className="input" 
-              value={season} 
-              onChange={e => setSeason(parseInt(e.target.value))} 
-              min="1950" 
-              max="2025" 
-            />
+          <div className="mb-8">
+            <SeasonSelector selectedSeason={season} onChange={setSeason} />
           </div>
 
           {error && <div className="alert alert-error mb-6">{error}</div>}

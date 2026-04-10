@@ -169,15 +169,12 @@ def get_top3_team(stat, competition_id, season=None):
             .order_by('-total')[:3]
         )
     elif stat == 'draws':
-        results = (
-            qs.filter(own_goals=Q(opponent_goals=None) | Q(own_goals=None))
-        )
-        # draw = own_goals == opponent_goals and it's not a win
-        from django.db.models import F, ExpressionWrapper, IntegerField
+        from django.db.models import F, ExpressionWrapper, IntegerField, Case, When, Value
         results = (
             qs.annotate(
-                is_draw=ExpressionWrapper(
-                    Q(own_goals=F('opponent_goals')) & Q(is_win=False),
+                is_draw=Case(
+                    When(own_goals=F('opponent_goals'), then=Value(1)),
+                    default=Value(0),
                     output_field=IntegerField()
                 )
             ).values('club__name')
@@ -251,7 +248,7 @@ def get_top3_manager(stat, competition_id, season=None):
         results = (
             qs.annotate(
                 is_draw=Case(
-                    When(own_goals=F('opponent_goals'), is_win=False, then=Value(1)),
+                    When(own_goals=F('opponent_goals'), then=Value(1)),
                     default=Value(0),
                     output_field=IntegerField()
                 )
@@ -466,7 +463,17 @@ class StatsQuizAnswerView(APIView):
 
         for i, correct in enumerate(correct_answers[:3]):
             user_ans = user_answers[i].strip().lower() if i < len(user_answers) else ''
-            correct_surname = correct.split()[-1].lower() if correct else ''
+            # Handle potential None or empty correct names
+            if not correct:
+                results.append({
+                    'rank': i + 1,
+                    'is_correct': False,
+                    'correct_answer': '',
+                    'user_answer': user_answers[i] if i < len(user_answers) else '',
+                })
+                continue
+
+            correct_surname = correct.split()[-1].lower()
             is_correct = user_ans == correct_surname
             results.append({
                 'rank': i + 1,
@@ -477,7 +484,9 @@ class StatsQuizAnswerView(APIView):
             if is_correct:
                 new_score += 10
             else:
-                new_score = max(0, new_score - 5)
+                # Only penalize if user actually gave an answer
+                if user_ans:
+                    new_score = max(0, new_score - 5)
 
         return Response({
             'results': results,

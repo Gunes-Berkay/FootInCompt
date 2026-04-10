@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import LeagueSelector from '../components/LeagueSelector';
+import SeasonSelector from '../components/SeasonSelector';
 import { transfersApi } from '../api';
 
 const MODES = [
@@ -11,6 +12,7 @@ const MODES = [
 export default function Transfers() {
   const [leagueIds, setLeagueIds] = useState([]);
   const [mode, setMode] = useState(1);
+  const [season, setSeason] = useState('23/24');
   const [gameState, setGameState] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -21,7 +23,7 @@ export default function Transfers() {
     setLoading(true);
     setError('');
     try {
-      const res = await transfersApi.start({ mode, league_ids: leagueIds });
+      const res = await transfersApi.start({ mode, league_ids: leagueIds, season });
       setGameState(res.data);
       setGuessResult(null);
     } catch (err) {
@@ -78,6 +80,17 @@ export default function Transfers() {
               ))}
             </select>
           </div>
+          {mode === 1 && (
+            <div className="mb-6">
+               <label className="form-label">Transfer Season</label>
+               <select className="input select" value={season} onChange={e => setSeason(e.target.value)}>
+                  <option value="23/24">23/24</option>
+                  <option value="22/23">22/23</option>
+                  <option value="21/22">21/22</option>
+                  <option value="20/21">20/21</option>
+               </select>
+            </div>
+          )}
 
           <div className="mb-8">
             <LeagueSelector selectedLeagues={leagueIds} onChange={setLeagueIds} />

@@ -1,11 +1,15 @@
 import { useState } from 'react';
 import { playerFinderApi } from '../api';
 import LeagueSelector from '../components/LeagueSelector';
+import SeasonSelector from '../components/SeasonSelector';
 
 export default function PlayerFinder() {
   const [leagueIds, setLeagueIds] = useState([]);
-  const [year, setYear] = useState('');
+  const [season, setSeason] = useState(null);
   const [teamName, setTeamName] = useState('');
+  const [position, setPosition] = useState('');
+  const [nationality, setNationality] = useState('');
+  const [status, setStatus] = useState('all');
   const [minApps, setMinApps] = useState(50);
   const [gameState, setGameState] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -18,8 +22,14 @@ export default function PlayerFinder() {
     setLoading(true);
     setError('');
     try {
-      const payload = { min_appearances: minApps, league_ids: leagueIds };
-      if (year) payload.seasons = [parseInt(year)];
+      const payload = { 
+        min_appearances: minApps, 
+        league_ids: leagueIds,
+        position: position,
+        nationality: nationality,
+        status: status === 'all' ? null : status
+      };
+      if (season) payload.seasons = [season];
       if (teamName) payload.team_name = teamName;
       const res = await playerFinderApi.start(payload);
       setGameState(res.data);
@@ -145,19 +155,40 @@ export default function PlayerFinder() {
             />
           </div>
 
-          <div className="form-group mb-4">
-            <label className="form-label">Season/Year (Optional)</label>
+          <div className="grid grid-cols-2 gap-4 mb-4">
+            <div className="form-group">
+                <label className="form-label text-xs uppercase tracking-widest text-gray-500">Position</label>
+                <select className="input" value={position} onChange={e=>setPosition(e.target.value)}>
+                    <option value="">Any Position</option>
+                    <option value="Attack">Attack</option>
+                    <option value="Midfield">Midfield</option>
+                    <option value="Defender">Defender</option>
+                    <option value="Goalkeeper">Goalkeeper</option>
+                </select>
+            </div>
+            <div className="form-group">
+                <label className="form-label text-xs uppercase tracking-widest text-gray-500">Player Status</label>
+                <select className="input" value={status} onChange={e=>setStatus(e.target.value)}>
+                    <option value="all">All</option>
+                    <option value="active">Active</option>
+                    <option value="retired">Retired</option>
+                </select>
+            </div>
+          </div>
+
+          <div className="form-group mb-6">
+            <label className="form-label text-xs uppercase tracking-widest text-gray-500">Nationality (Optional)</label>
             <input 
-              type="number" 
+              type="text" 
               className="input" 
-              placeholder="e.g. 2021"
-              value={year}
-              onChange={(e) => setYear(e.target.value)}
+              placeholder="e.g. Brazil, Germany"
+              value={nationality}
+              onChange={(e) => setNationality(e.target.value)}
             />
           </div>
 
           <div className="form-group mb-6">
-            <label className="form-label">Team Name (Optional)</label>
+            <label className="form-label text-xs uppercase tracking-widest text-gray-500">Team Name (Optional)</label>
             <input 
               type="text" 
               className="input" 
@@ -165,6 +196,10 @@ export default function PlayerFinder() {
               value={teamName}
               onChange={(e) => setTeamName(e.target.value)}
             />
+          </div>
+
+          <div className="mb-6">
+            <SeasonSelector selectedSeason={season} onChange={setSeason} />
           </div>
 
           <div className="mb-8">
@@ -245,7 +280,7 @@ export default function PlayerFinder() {
           <div className="md:col-span-7">
             <div className="card bg-surface p-0 overflow-hidden">
                 <div className="p-4 border-b border-border bg-surface-2 flex justify-between items-center">
-                    <h3 className="font-bold uppercase tracking-wider text-sm text-gray-400">Player Dossier</h3>
+                    <h3 className="font-bold uppercase tracking-wider text-sm text-gray-400">Stats by Team</h3>
                     <span className="badge badge-primary">{gameState.revealed_clue_keys.length} / {gameState.clues.length} Clues</span>
                 </div>
                 <div className="p-4 h-[600px] overflow-y-auto custom-scrollbar">

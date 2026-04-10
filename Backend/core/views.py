@@ -1,6 +1,6 @@
 from rest_framework.views import APIView
 from rest_framework.response import Response
-from .models import Competition
+from .models import Competition, Game
 from .serializers import CompetitionSerializer
 
 
@@ -19,3 +19,10 @@ class LeagueListView(APIView):
         ).order_by('country_name', 'name')
         serializer = CompetitionSerializer(leagues, many=True)
         return Response(serializer.data)
+
+
+class SeasonListView(APIView):
+    def get(self, request):
+        seasons = Game.objects.values_list('season', flat=True).distinct().order_by('-season')
+        seasons = [s for s in seasons if s is not None]
+        return Response(seasons)

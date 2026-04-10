@@ -82,7 +82,7 @@ class TransferHighLowStartView(APIView):
     def _start_player_total_fee(self, league_ids):
         qs = Transfer.objects.filter(transfer_fee__gt=0)
         if league_ids:
-            qs = qs.filter(to_club__domestic_competition_id__in=league_ids)
+            qs = qs.filter(Q(to_club__domestic_competition_id__in=league_ids) | Q(from_club__domestic_competition_id__in=league_ids))
 
         player_fees = (
             qs.values('player_id', 'player_name')
@@ -118,7 +118,7 @@ class TransferHighLowStartView(APIView):
     def _start_club_biggest_transfer(self, league_ids):
         qs = Transfer.objects.filter(transfer_fee__gt=0)
         if league_ids:
-            qs = qs.filter(to_club__domestic_competition_id__in=league_ids)
+            qs = qs.filter(Q(to_club__domestic_competition_id__in=league_ids) | Q(from_club__domestic_competition_id__in=league_ids))
 
         club_max = (
             qs.values('to_club_id', 'to_club_name')

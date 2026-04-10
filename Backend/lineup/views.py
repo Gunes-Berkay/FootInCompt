@@ -32,21 +32,34 @@ class LineupQuizStartView(APIView):
         team_ids = request.data.get('team_ids', [])
         seasons = request.data.get('seasons', [])
 
-        qs = Game.objects.filter(competition_id__in=league_ids) if league_ids else Game.objects.all()
+        qs = Game.objects.all()
+        if league_ids:
+            qs = qs.filter(competition_id__in=league_ids)
+            
         if seasons:
-            qs = qs.filter(season__in=seasons)
-        if team_name:
-            qs = qs.filter(Q(home_club_name__icontains=team_name) | Q(away_club_name__icontains=team_name))
-        elif team_ids:
+            try:
+                seasons = [int(s) for s in seasons]
+                qs = qs.filter(season__in=seasons)
+            except (ValueError, TypeError):
+                pass
+
+        if team_ids:
             qs = qs.filter(Q(home_club_id__in=team_ids) | Q(away_club_id__in=team_ids))
+        elif team_name:
+            qs = qs.filter(Q(home_club_name__icontains=team_name) | Q(away_club_name__icontains=team_name))
 
         # Only games that have lineup data
-        qs = qs.filter(lineups__type='starting_lineup').distinct()
-        count = qs.count()
+        qs_with_lineups = qs.filter(lineups__isnull=False).distinct()
+        
+        count = qs_with_lineups.count()
         if count == 0:
+            # Fallback: check if we have ANY games at all for these filters
+            total_matching_games = qs.count()
+            if total_matching_games > 0:
+                return Response({'error': f'Found {total_matching_games} matching games, but none have lineup data imported.'}, status=404)
             return Response({'error': 'No games found for given filters'}, status=404)
 
-        game = qs[random.randint(0, min(count - 1, 999))]
+        game = qs_with_lineups[random.randint(0, min(count - 1, 999))]
 
         # Pick a club from the game (home or away - if team_name filter, prefer that team)
         club_id = None

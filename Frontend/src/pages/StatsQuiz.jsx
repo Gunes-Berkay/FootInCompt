@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import LeagueSelector from '../components/LeagueSelector';
+import SeasonSelector from '../components/SeasonSelector';
 import { statsQuizApi } from '../api';
 
 const MODES = [
@@ -120,15 +121,8 @@ export default function StatsQuiz() {
           </div>
 
           {mode.includes('season') && (
-            <div className="form-group mb-6">
-              <label className="form-label">Season/Year (Optional)</label>
-              <input 
-                type="number" 
-                className="input" 
-                placeholder="e.g. 2022 (Leave blank for random)"
-                value={year}
-                onChange={(e) => setYear(e.target.value)}
-              />
+            <div className="mb-6">
+              <SeasonSelector selectedSeason={year} onChange={setYear} />
             </div>
           )}
 

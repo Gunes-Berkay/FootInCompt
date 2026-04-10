@@ -8,6 +8,7 @@ const api = axios.create({
 export const coreApi = {
   getLeagues: () => api.get('/core/leagues/'),
   getCompetitions: () => api.get('/core/competitions/'),
+  getSeasons: () => api.get('/core/seasons/'),
 }
 
 export const highLowApi = {

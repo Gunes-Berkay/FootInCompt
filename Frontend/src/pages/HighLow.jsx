@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import LeagueSelector from '../components/LeagueSelector';
+import SeasonSelector from '../components/SeasonSelector';
 import { highLowApi } from '../api';
 
 const MODES = [
@@ -24,6 +25,8 @@ export default function HighLow() {
   const [gameState, setGameState] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [statField, setStatField] = useState('goals');
+  const [seenPlayers, setSeenPlayers] = useState([]);
   
   // After a guess
   const [guessResult, setGuessResult] = useState(null);
@@ -36,12 +39,16 @@ export default function HighLow() {
     setLoading(true);
     setError('');
     try {
-      const payload = { mode, league_ids: leagueIds, difficulty };
+      const payload = { mode, league_ids: leagueIds, difficulty, seen_players: [] };
       if ((mode === 2 || mode === 4) && year) {
         payload.year = parseInt(year);
       }
+      if (mode === 4 || mode === 5) {
+        payload.stat_field = statField;
+      }
       const res = await highLowApi.start(payload);
       setGameState(res.data);
+      setSeenPlayers([res.data.left_player.player_id, res.data.right_player.player_id]);
       setGuessResult(null);
     } catch (err) {
       setError(err.response?.data?.error || 'Failed to start game');
@@ -64,6 +71,10 @@ export default function HighLow() {
       if (anchor.market_value_in_eur !== undefined && anchor.market_value_in_eur !== null) anchorVal = anchor.market_value_in_eur;
       if (anchor.stat_value !== undefined && anchor.stat_value !== null) anchorVal = anchor.stat_value;
 
+      // Create an updated list of seen players (add any newly encountered ones)
+      const newSeenPlayers = [...seenPlayers];
+      if (!newSeenPlayers.includes(opponent.player_id)) newSeenPlayers.push(opponent.player_id);
+
       const payload = {
         mode,
         league_ids: leagueIds,
@@ -77,6 +88,7 @@ export default function HighLow() {
         score,
         year,
         stat_field,
+        seen_players: newSeenPlayers,
       };
 
       const res = await highLowApi.answer(payload);
@@ -91,23 +103,21 @@ export default function HighLow() {
         });
       } else {
         // Correct, next round
-        if (res.data.left_player) {
-          setGameState({
-            ...gameState,
-            left_player: res.data.left_player,
-            right_player: res.data.right_player,
-            score: res.data.score,
-            coefficient: res.data.coefficient,
-          });
-        } else {
-          // Backend did not return next pair, we must fetch it manually
-          const startPayload = { mode, league_ids: leagueIds, difficulty, anchor_player_id: res.data.anchor_player_id };
-          if ((mode === 2 || mode === 4) && year) startPayload.year = parseInt(year);
-          const nextRes = await highLowApi.start(startPayload);
-          setGameState({
-            ...nextRes.data,
-            score: res.data.score, // Persist score
-            coefficient: res.data.coefficient,
+        setGameState({
+          ...gameState,
+          left_player: res.data.left_player,
+          right_player: res.data.right_player,
+          score: res.data.score,
+          coefficient: res.data.coefficient || gameState.coefficient,
+        });
+        
+        // Update seen players with the new opponent
+        if (res.data.right_player) {
+          setSeenPlayers(prev => {
+            if (!prev.includes(res.data.right_player.player_id)) {
+              return [...prev, res.data.right_player.player_id];
+            }
+            return prev;
           });
         }
       }
@@ -147,15 +157,21 @@ export default function HighLow() {
           </div>
 
           {(mode === 2 || mode === 4) && (
+            <div className="mb-6">
+              <SeasonSelector selectedSeason={year} onChange={setYear} />
+            </div>
+          )}
+
+          {(mode === 4 || mode === 5) && (
             <div className="form-group mb-6">
-              <label className="form-label">Historical Year (Optional)</label>
-              <input 
-                type="number" 
-                className="input" 
-                placeholder="e.g. 2019 (Leave blank for random)"
-                value={year}
-                onChange={(e) => setYear(e.target.value)}
-              />
+              <label className="form-label">Statistic Category</label>
+              <select className="input select" value={statField} onChange={(e) => setStatField(e.target.value)}>
+                <option value="goals">Goals</option>
+                <option value="assists">Assists</option>
+                <option value="yellow_cards">Yellow Cards</option>
+                <option value="red_cards">Red Cards</option>
+                <option value="minutes_played">Minutes Played</option>
+              </select>
             </div>
           )}
 
@@ -225,8 +241,8 @@ export default function HighLow() {
 }
 
 function PlayerCard({ player, onSelect, disabled }) {
-  const isHidden = player.market_value_in_eur === null && player.stat_value === null;
-  const value = player.market_value_in_eur !== undefined ? player.market_value_in_eur : player.stat_value;
+  const isHidden = player.market_value_in_eur == null && player.stat_value == null;
+  const value = player.market_value_in_eur !== undefined && player.market_value_in_eur !== null ? player.market_value_in_eur : player.stat_value;
 
   const displayValue = () => {
     if (isHidden) return <div className="player-value-hidden">? ? ?</div>;

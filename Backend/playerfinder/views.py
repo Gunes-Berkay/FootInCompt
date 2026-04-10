@@ -59,7 +59,8 @@ def build_player_clues(player_id):
     # Positions played (from appearances)
     from django.db.models import Count as DCount
     # Use player sub_position from players table
-    positions = (
+    # Competitions played (from appearances)
+    competitions = (
         Appearance.objects.filter(player_id=player_id)
         .values('competition_id')
         .annotate(cnt=DCount('competition_id'))
@@ -125,8 +126,27 @@ class PlayerFinderStartView(APIView):
         league_ids = request.data.get('league_ids', [])
         team_name = request.data.get('team_name')
         seasons = request.data.get('seasons', [])
+        position = request.data.get('position')
+        nationality = request.data.get('nationality')
+        status_filter = request.data.get('status') # 'active' or 'retired'
 
-        qs = Appearance.objects.all()
+        # Optimize: Filter players first if personal filters are present
+        p_qs = Player.objects.all()
+        if position:
+            p_qs = p_qs.filter(position__icontains=position)
+        if nationality:
+            p_qs = p_qs.filter(country_of_citizenship__icontains=nationality)
+        if status_filter:
+            from datetime import date
+            current_year = 2024 # Dataset boundary
+            if status_filter == 'active':
+                p_qs = p_qs.filter(Q(last_season__gte=current_year - 1) | Q(last_season__isnull=True))
+            elif status_filter == 'retired':
+                p_qs = p_qs.filter(last_season__lt=current_year - 1)
+
+        available_player_ids = p_qs.values_list('player_id', flat=True)
+
+        qs = Appearance.objects.filter(player_id__in=available_player_ids)
         if league_ids:
             qs = qs.filter(competition_id__in=league_ids)
         if team_name:
@@ -134,18 +154,18 @@ class PlayerFinderStartView(APIView):
         if seasons:
             qs = qs.filter(date__year__in=seasons)
             
-        qualified_ids = (
+        qualified_ids = list(
             qs.values('player_id')
             .annotate(cnt=Count('player_id'))
             .filter(cnt__gte=min_appearances)
-            .values_list('player_id', flat=True)
+            .values_list('player_id', flat=True)[:1000] # Limit pool size for speed
         )
 
-        count = qualified_ids.count()
+        count = len(qualified_ids)
         if count == 0:
             return Response({'error': 'No suitable players found'}, status=404)
 
-        player_id = qualified_ids[random.randint(0, min(count - 1, 9999))]
+        player_id = random.choice(qualified_ids)
         player, clues = build_player_clues(player_id)
 
         if not player or not clues:
